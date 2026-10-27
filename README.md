@@ -148,6 +148,31 @@ Migration_20260715_0740_ReplaceDeprecatedApi
 
 Дата-время отражает момент создания миграции; более ранние применяются раньше. Такая схема одновременно решает проблему уникальности (дата + описание) и порядка.
 
+## Правила для миграций
+
+### `RenameStaticMethodRector`
+
+Переименовывает статический вызов, в том числе с переносом в другой класс. Используйте его вместо встроенного `Rector\Renaming\Rector\StaticCall\RenameStaticMethodRector`: в rector 2.8 тот объявлен deprecated и вместо переименования бросает исключение.
+
+```php
+use EntelisTeam\Lbaf\Rector\Rule\RenameStaticMethod;
+use EntelisTeam\Lbaf\Rector\Rule\RenameStaticMethodRector;
+
+$config->withConfiguredRule(RenameStaticMethodRector::class, [
+    new RenameStaticMethod('Old\\Helper', 'oldMethod', 'New\\Helper', 'newMethod'),
+]);
+```
+
+Пакет, миграции которого используют правило, должен запрещать старые версии lbaf-rector — миграции выполняются в проекте-потребителе с его версией lbaf-rector:
+
+```json
+{
+  "conflict": {
+    "entelisteam/lbaf-rector": "<1.1"
+  }
+}
+```
+
 ## Кастомные пути применения
 
 По умолчанию миграции применяются к `src/` корневого проекта. При необходимости в `RectorMigrationManager::apply()` можно передать массив путей **относительно корня проекта** — например, чтобы применить миграции и к тестам:
